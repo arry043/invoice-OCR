@@ -1,0 +1,461 @@
+{
+  "schema_version": "1.0",
+  "app_version": "0.1.0",
+  "run": {
+    "id": "4f400fbd80634df3",
+    "status": "completed",
+    "started_at": "2026-12-25T13:23:27.705737+00:00",
+    "completed_at": "2026-12-25T13:23:28.006769+00:00",
+    "input_root": "fixtures",
+    "configuration": {
+      "input_dir": "fixtures",
+      "db_path": "data/final-acceptance.sqlite3",
+      "report_path": "examples/final-first-import.json",
+      "ocr_language": "eng",
+      "ocr_timeout_seconds": 30.0,
+      "ocr_psm": 6,
+      "date_order": "DMY",
+      "recursive": false,
+      "tesseract_cmd": null,
+      "strict_exit": false
+    },
+    "error_message": null
+  },
+  "summary": {
+    "discovered": 4,
+    "processed": 4,
+    "inserted": 2,
+    "duplicate": 1,
+    "already_imported": 0,
+    "needs_review": 1,
+    "failed": 0
+  },
+  "needs_review": [
+    {
+      "source_filename": "invoice-103-review.png",
+      "source_path": "invoice-103-review.png",
+      "status": "needs_review",
+      "review_reasons": [
+        {
+          "code": "MISSING_FIELD",
+          "field": "invoice_date",
+          "message": "Invoice date is missing",
+          "evidence": "[not supplied]"
+        },
+        {
+          "code": "TOTAL_MISMATCH",
+          "field": "total",
+          "message": "Expected total 118000 paise (100000 + 18000), got 117000 paise",
+          "evidence": "117000"
+        }
+      ]
+    }
+  ],
+  "records": [
+    {
+      "source_filename": "invoice-101-copy.png",
+      "source_path": "invoice-101-copy.png",
+      "sha256": "0a1ab137d9830cab38378b364554f1a232466a3622b4575463551c13c8ddc1c2",
+      "scan_id": 1,
+      "invoice_id": 1,
+      "status": "inserted",
+      "validation": "valid",
+      "attempts": [
+        {
+          "attempt_no": 1,
+          "outcome": "success",
+          "raw_text": "SYNTHETIC TEST INVOICE\nInvoice: TNM-101\n\nVendor: ACME OFFICE SUPPLIES\nDate: 01/10/2026\n\nCurrency: INR\n\nSubtotal: 1,200.50\n\nTax: 216.09\n\nTotal: 1,416.59\n",
+          "engine": "tesseract",
+          "engine_version": "tesseract 5.5.6",
+          "config": {
+            "language": "eng",
+            "psm": 6,
+            "timeout_seconds": 30.0,
+            "extra_args": []
+          },
+          "error": null,
+          "mean_confidence": null,
+          "duration_ms": 71
+        }
+      ],
+      "raw_fields": {
+        "invoice_number": [
+          {
+            "label": "Invoice",
+            "value": "TNM-101",
+            "line_number": 2,
+            "confidence": null
+          }
+        ],
+        "vendor": [
+          {
+            "label": "Vendor",
+            "value": "ACME OFFICE SUPPLIES",
+            "line_number": 4,
+            "confidence": null
+          }
+        ],
+        "invoice_date": [
+          {
+            "label": "Date",
+            "value": "01/10/2026",
+            "line_number": 5,
+            "confidence": null
+          }
+        ],
+        "currency": [
+          {
+            "label": "Currency",
+            "value": "INR",
+            "line_number": 7,
+            "confidence": null
+          }
+        ],
+        "subtotal": [
+          {
+            "label": "Subtotal",
+            "value": "1,200.50",
+            "line_number": 9,
+            "confidence": null
+          }
+        ],
+        "tax": [
+          {
+            "label": "Tax",
+            "value": "216.09",
+            "line_number": 11,
+            "confidence": null
+          }
+        ],
+        "total": [
+          {
+            "label": "Total",
+            "value": "1,416.59",
+            "line_number": 13,
+            "confidence": null
+          }
+        ]
+      },
+      "normalized_fields": {
+        "invoice_number": "TNM-101",
+        "invoice_number_key": "tnm-101",
+        "vendor": "ACME OFFICE SUPPLIES",
+        "vendor_key": "acme office supplies",
+        "invoice_date": "2026-10-01",
+        "currency": "INR",
+        "subtotal_paise": 120050,
+        "tax_paise": 21609,
+        "total_paise": 141659
+      },
+      "review_reasons": [],
+      "error": null
+    },
+    {
+      "source_filename": "invoice-101.png",
+      "source_path": "invoice-101.png",
+      "sha256": "9bf161d252777f970072379dec312b080e54b1263272395dbb9ed3612c0b38ca",
+      "scan_id": 2,
+      "invoice_id": 1,
+      "status": "duplicate",
+      "validation": "valid",
+      "attempts": [
+        {
+          "attempt_no": 1,
+          "outcome": "success",
+          "raw_text": "SYNTHETIC TEST INVOICE\nInvoice: TNM-101\n\nVendor: Acme Office Supplies\nDate: 2026-10-01\n\nCurrency: INR\n\nSubtotal: 1200.50\n\nTax: 216.09\n\nTotal: 1416.59\n",
+          "engine": "tesseract",
+          "engine_version": "tesseract 5.5.6",
+          "config": {
+            "language": "eng",
+            "psm": 6,
+            "timeout_seconds": 30.0,
+            "extra_args": []
+          },
+          "error": null,
+          "mean_confidence": null,
+          "duration_ms": 68
+        }
+      ],
+      "raw_fields": {
+        "invoice_number": [
+          {
+            "label": "Invoice",
+            "value": "TNM-101",
+            "line_number": 2,
+            "confidence": null
+          }
+        ],
+        "vendor": [
+          {
+            "label": "Vendor",
+            "value": "Acme Office Supplies",
+            "line_number": 4,
+            "confidence": null
+          }
+        ],
+        "invoice_date": [
+          {
+            "label": "Date",
+            "value": "2026-10-01",
+            "line_number": 5,
+            "confidence": null
+          }
+        ],
+        "currency": [
+          {
+            "label": "Currency",
+            "value": "INR",
+            "line_number": 7,
+            "confidence": null
+          }
+        ],
+        "subtotal": [
+          {
+            "label": "Subtotal",
+            "value": "1200.50",
+            "line_number": 9,
+            "confidence": null
+          }
+        ],
+        "tax": [
+          {
+            "label": "Tax",
+            "value": "216.09",
+            "line_number": 11,
+            "confidence": null
+          }
+        ],
+        "total": [
+          {
+            "label": "Total",
+            "value": "1416.59",
+            "line_number": 13,
+            "confidence": null
+          }
+        ]
+      },
+      "normalized_fields": {
+        "invoice_number": "TNM-101",
+        "invoice_number_key": "tnm-101",
+        "vendor": "Acme Office Supplies",
+        "vendor_key": "acme office supplies",
+        "invoice_date": "2026-10-01",
+        "currency": "INR",
+        "subtotal_paise": 120050,
+        "tax_paise": 21609,
+        "total_paise": 141659
+      },
+      "review_reasons": [],
+      "error": null
+    },
+    {
+      "source_filename": "invoice-102.png",
+      "source_path": "invoice-102.png",
+      "sha256": "12bd2a740feb5573ac69414f5ac1d28fe344fe3062875478dfcff64f891c531c",
+      "scan_id": 3,
+      "invoice_id": 2,
+      "status": "inserted",
+      "validation": "valid",
+      "attempts": [
+        {
+          "attempt_no": 1,
+          "outcome": "success",
+          "raw_text": "SYNTHETIC TEST INVOICE\nInvoice: TNM-102\n\nVendor: Beta Print Studio\nDate: 2026-10-02\nCurrency: INR\n\nSubtotal: 1500.00\n\nTax: 270.00\n\nTotal: 1770.00\n",
+          "engine": "tesseract",
+          "engine_version": "tesseract 5.5.6",
+          "config": {
+            "language": "eng",
+            "psm": 6,
+            "timeout_seconds": 30.0,
+            "extra_args": []
+          },
+          "error": null,
+          "mean_confidence": null,
+          "duration_ms": 71
+        }
+      ],
+      "raw_fields": {
+        "invoice_number": [
+          {
+            "label": "Invoice",
+            "value": "TNM-102",
+            "line_number": 2,
+            "confidence": null
+          }
+        ],
+        "vendor": [
+          {
+            "label": "Vendor",
+            "value": "Beta Print Studio",
+            "line_number": 4,
+            "confidence": null
+          }
+        ],
+        "invoice_date": [
+          {
+            "label": "Date",
+            "value": "2026-10-02",
+            "line_number": 5,
+            "confidence": null
+          }
+        ],
+        "currency": [
+          {
+            "label": "Currency",
+            "value": "INR",
+            "line_number": 6,
+            "confidence": null
+          }
+        ],
+        "subtotal": [
+          {
+            "label": "Subtotal",
+            "value": "1500.00",
+            "line_number": 8,
+            "confidence": null
+          }
+        ],
+        "tax": [
+          {
+            "label": "Tax",
+            "value": "270.00",
+            "line_number": 10,
+            "confidence": null
+          }
+        ],
+        "total": [
+          {
+            "label": "Total",
+            "value": "1770.00",
+            "line_number": 12,
+            "confidence": null
+          }
+        ]
+      },
+      "normalized_fields": {
+        "invoice_number": "TNM-102",
+        "invoice_number_key": "tnm-102",
+        "vendor": "Beta Print Studio",
+        "vendor_key": "beta print studio",
+        "invoice_date": "2026-10-02",
+        "currency": "INR",
+        "subtotal_paise": 150000,
+        "tax_paise": 27000,
+        "total_paise": 177000
+      },
+      "review_reasons": [],
+      "error": null
+    },
+    {
+      "source_filename": "invoice-103-review.png",
+      "source_path": "invoice-103-review.png",
+      "sha256": "220bbf4b48801265b05ea44e8a1c115a6e33714a9cf1502c9d96f97c344eb020",
+      "scan_id": 4,
+      "invoice_id": null,
+      "status": "needs_review",
+      "validation": "invalid",
+      "attempts": [
+        {
+          "attempt_no": 1,
+          "outcome": "success",
+          "raw_text": "SYNTHETIC TEST INVOICE\nInvoice: TNM-103\nVendor: Gamma Paper Co\nDate: [not supplied]\nCurrency: INR\nSubtotal: 1000.00\n\nTax: 180.00\n\nTotal: 1170.00\n",
+          "engine": "tesseract",
+          "engine_version": "tesseract 5.5.6",
+          "config": {
+            "language": "eng",
+            "psm": 6,
+            "timeout_seconds": 30.0,
+            "extra_args": []
+          },
+          "error": null,
+          "mean_confidence": null,
+          "duration_ms": 70
+        }
+      ],
+      "raw_fields": {
+        "invoice_number": [
+          {
+            "label": "Invoice",
+            "value": "TNM-103",
+            "line_number": 2,
+            "confidence": null
+          }
+        ],
+        "vendor": [
+          {
+            "label": "Vendor",
+            "value": "Gamma Paper Co",
+            "line_number": 3,
+            "confidence": null
+          }
+        ],
+        "invoice_date": [
+          {
+            "label": "Date",
+            "value": "[not supplied]",
+            "line_number": 4,
+            "confidence": null
+          }
+        ],
+        "currency": [
+          {
+            "label": "Currency",
+            "value": "INR",
+            "line_number": 5,
+            "confidence": null
+          }
+        ],
+        "subtotal": [
+          {
+            "label": "Subtotal",
+            "value": "1000.00",
+            "line_number": 6,
+            "confidence": null
+          }
+        ],
+        "tax": [
+          {
+            "label": "Tax",
+            "value": "180.00",
+            "line_number": 8,
+            "confidence": null
+          }
+        ],
+        "total": [
+          {
+            "label": "Total",
+            "value": "1170.00",
+            "line_number": 10,
+            "confidence": null
+          }
+        ]
+      },
+      "normalized_fields": {
+        "invoice_number": "TNM-103",
+        "invoice_number_key": "tnm-103",
+        "vendor": "Gamma Paper Co",
+        "vendor_key": "gamma paper co",
+        "invoice_date": null,
+        "currency": "INR",
+        "subtotal_paise": 100000,
+        "tax_paise": 18000,
+        "total_paise": 117000
+      },
+      "review_reasons": [
+        {
+          "code": "MISSING_FIELD",
+          "field": "invoice_date",
+          "message": "Invoice date is missing",
+          "evidence": "[not supplied]"
+        },
+        {
+          "code": "TOTAL_MISMATCH",
+          "field": "total",
+          "message": "Expected total 118000 paise (100000 + 18000), got 117000 paise",
+          "evidence": "117000"
+        }
+      ],
+      "error": null
+    }
+  ]
+}
