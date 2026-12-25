@@ -4,11 +4,14 @@ A reproducible local Python CLI that converts invoice images into validated fina
 
 ## Assignment Scope & Current Status
 
-This repository is being implemented phase-by-phase according to `docs/PRD.md` and `docs/IMPLEMENTATION.md`:
-
-- **PHASE-00 (Bootstrap & Fixture Acquisition):** Implemented — Python 3.12 package configuration, secure fixture downloader with SHA-256 manifest, minimal CLI, environment `doctor`, and bootstrap tests.
-- **PHASE-01 (Domain Models & Contracts):** Implemented / in progress — pure domain models, status/reason enums, OCR engine and repository protocols, and deterministic JSON serialization.
-- **PHASE-02+ (OCR Adapter, Extraction, Normalization, Validation, SQLite Persistence, Pipeline, Reporting):** Not yet implemented.
+- **PHASE-00 (Bootstrap & Fixture Acquisition):** Implemented — Python 3.12 package configuration, secure fixture downloader with SHA-256 manifest, `doctor` CLI, and bootstrap tests.
+- **PHASE-01 (Domain Models & Contracts):** Implemented — pure domain models, status/reason enums, OCR engine and repository protocols, and deterministic JSON serialization.
+- **PHASE-02 (Discovery, Image Safety & Real OCR):** Implemented — deterministic symlink-safe discovery, bounded image loading/fingerprinting, EXIF/grayscale preprocessing, and `pytesseract` adapter.
+- **PHASE-03 (Extraction & Normalization):** Implemented — anchored label extraction, Unicode vendor canonicalization, configurable date parsing, and strict `Decimal`/paise monetary grammar.
+- **PHASE-04 (Validation Engine):** Implemented — pure financial validation with exact `subtotal_paise + tax_paise == total_paise` enforcement and `ValidatedInvoice` boundary.
+- **PHASE-05 (Database & Migrations):** Implemented — SQLite `STRICT` schema, atomic packaged migrations with SHA-256 verification, and transactional duplicate resolution (`BEGIN IMMEDIATE`).
+- **PHASE-06 (Import Orchestration & Fault Isolation):** Implemented — resilient per-file isolation, structured logging, interruption handling, and idempotent re-imports.
+- **PHASE-07 (Reporting & Complete CLI):** Implemented — `doctor`, `migrate`, `import`, and `report` subcommands with atomic UTF-8 JSON report generation and regeneration.
 
 ## Prerequisites
 
@@ -49,57 +52,85 @@ Download and verify the four original synthetic PNG fixtures into `fixtures/`:
 python scripts/download_fixtures.py --output fixtures
 ```
 
-This verifies HTTPS certificates, rejects non-HTTPS redirects, enforces a 30-second timeout and 10 MiB size limit, validates PNG integrity via Pillow, writes files atomically, and generates `fixtures/manifest.json` with SHA-256 checksums and image dimensions.
-
 If the remote server is unavailable, place the four original PNG files manually into `fixtures/` and run:
 
 ```bash
 python scripts/download_fixtures.py --output fixtures --verify-only
 ```
 
-## Environment Verification
+## CLI Commands
+
+### 1. Environment Doctor
 
 ```bash
-tesseract --version
-tesseract --list-langs
-
-python -m invoice_ocr doctor
-python -m invoice_ocr --help
-python -m invoice_ocr --version
+python -m invoice_ocr doctor [--tesseract-cmd PATH] [--lang eng]
 ```
 
-The installed console entry point `invoice-ocr` is also available when the virtual environment is active:
+Verifies Python >= 3.12, SQLite >= 3.37.0, Pillow, pytesseract, Tesseract executable, and OCR language availability.
+
+### 2. Database Migration
 
 ```bash
-invoice-ocr --help
-invoice-ocr doctor
+python -m invoice_ocr migrate --db data/invoices.sqlite3
 ```
 
-Use `--tesseract-cmd PATH` with `doctor` if `tesseract` is not on `PATH`, and `--lang CODE` to verify a specific OCR language pack (default: `eng`).
+Safely creates parent directories, applies pending packaged SQL migrations atomically, and verifies SHA-256 checksums of previously applied migrations.
 
-## Available CLI Commands
+### 3. Invoice Import
 
-- `invoice-ocr --help` / `python -m invoice_ocr --help` — show CLI usage.
-- `invoice-ocr --version` / `python -m invoice_ocr --version` — show package version.
-- `invoice-ocr doctor [--tesseract-cmd PATH] [--lang eng]` — verify Python >= 3.12, SQLite >= 3.37.0, Pillow, pytesseract, Tesseract executable, and OCR language availability. Exit code `0` when all checks pass, `1` otherwise.
+```bash
+python -m invoice_ocr import \
+  --input fixtures \
+  --db data/invoices.sqlite3 \
+  --report outputs/report.json \
+  --date-order DMY
+```
+
+Supported options:
+- `--input PATH`: Directory containing invoice images (PNG, JPEG, TIFF, WEBP).
+- `--db PATH`: SQLite database file (migrations are auto-applied).
+- `--report PATH` / `--output PATH`: Atomic JSON report destination.
+- `--date-order {DMY,MDY,strict}`: Slash-date interpretation policy (default: `DMY`).
+- `--ocr-timeout SECONDS`: Per-image OCR timeout (default: `30.0`).
+- `--lang CODE`: Tesseract language code (default: `eng`).
+- `--tesseract-cmd PATH`: Custom Tesseract executable path.
+- `--recursive`: Recursively discover images in subdirectories.
+- `--strict-exit`: Exit with code `2` if any record requires review or fails.
+- `--log-level {DEBUG,INFO,WARNING,ERROR}`: Console logging level (default: `WARNING`).
+
+### 4. Report Regeneration
+
+```bash
+python -m invoice_ocr report \
+  --db data/invoices.sqlite3 \
+  --run-id latest \
+  --output outputs/regenerated.json
+```
+
+Reconstructs the versioned JSON report from persisted SQLite results without running OCR or reading original images.
+
+## Exit Codes
+
+- `0`: Command succeeded (including completed imports with `needs_review` or per-file `failed` records, unless `--strict-exit` is set).
+- `1`: Fatal configuration, preflight, database, migration, or report publication failure.
+- `2`: `--strict-exit` triggered by actionable review/failed records, or `argparse` usage error.
+- `130`: Interrupted by user (`KeyboardInterrupt`).
+
+If an import commits to SQLite but report publication fails, the CLI prints the `run_id` and the exact `report` recovery command so committed records are preserved.
+
+## Architecture & Data Policies
+
+- **Business identity:** `(vendor_key, invoice_number_key)` unique key in `invoices`. Vendor display capitalization does not create duplicates; differing amounts/dates on an existing key are routed to `needs_review` (`DUPLICATE_CONFLICT`) without overwriting the accepted invoice.
+- **Source identity:** `(canonical_source_path, sha256)` in `source_scans`, kept independent from invoice identity.
+- **Money & dates:** Exact integer paise (`0 <= amount <= 10^15`, `INR` only in v1) converted via `Decimal`, and `datetime.date` serialized as ISO `YYYY-MM-DD`. Missing or ambiguous values remain `null`.
+- **Transactions & WAL:** `PRAGMA foreign_keys = ON`, `PRAGMA busy_timeout = 5000`, WAL mode on local disk (note: WAL requires local POSIX/Windows locking and is unsuitable for some network filesystems), and short `BEGIN IMMEDIATE` transactions (OCR never runs inside a write lock).
 
 ## Quality & Test Commands
 
 ```bash
-python -m pytest
+python -m pytest -m 'not ocr'
+python -m pytest -m ocr
 python -m ruff check .
 python -m ruff format --check .
 python -m mypy src
 ```
-
-## Troubleshooting
-
-- **`tesseract` not found:** Install Tesseract via Homebrew (`brew install tesseract`) or `apt-get`, or pass `--tesseract-cmd /path/to/tesseract` to `doctor`.
-- **Missing `eng` language data:** Install `tesseract-ocr-eng` on Debian/Ubuntu or `tesseract-lang` on macOS if `eng` is missing.
-- **SQLite version < 3.37.0:** Ensure Python 3.12 is linked against a modern SQLite library supporting `STRICT` tables.
-- **Fixture download fails:** Check network connectivity or place the four original PNGs in `fixtures/` and run `python scripts/download_fixtures.py --output fixtures --verify-only`.
-
-## Current Limitations
-
-- Only PHASE-00 (bootstrap, fixture acquisition, `doctor` CLI) and PHASE-01 (domain models, contracts, serialization) are implemented at this stage.
-- OCR execution, field extraction, financial validation, SQLite migrations/persistence, import orchestration, and report generation (`import`, `migrate`, `report`) are scheduled for subsequent phases.

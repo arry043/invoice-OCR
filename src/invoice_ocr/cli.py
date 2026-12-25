@@ -1,9 +1,10 @@
-"""Minimal CLI and environment doctor for invoice_ocr."""
+"""Complete CLI and environment doctor for invoice_ocr."""
 
 from __future__ import annotations
 
 import argparse
 import importlib
+import logging
 import shutil
 import sqlite3
 import subprocess
@@ -14,11 +15,34 @@ from pathlib import Path
 
 from invoice_ocr import __version__
 from invoice_ocr.config import (
+    DEFAULT_DATE_ORDER,
     DEFAULT_OCR_LANGUAGE,
+    DEFAULT_OCR_TIMEOUT_SECONDS,
     DEFAULT_SUBPROCESS_TIMEOUT_SECONDS,
     MIN_PYTHON_VERSION,
     MIN_SQLITE_VERSION,
+    SUPPORTED_DATE_ORDERS,
 )
+from invoice_ocr.database import apply_migrations, connect_sqlite
+from invoice_ocr.errors import (
+    DatabaseError,
+    PreflightError,
+    ReportError,
+)
+from invoice_ocr.models import DateOrderPolicy, ImportConfig, ImportSummary
+from invoice_ocr.ocr import TesseractOCREngine
+from invoice_ocr.pipeline import run_import
+from invoice_ocr.reporting import (
+    build_run_report,
+    validate_report_destination,
+    write_report_atomic,
+)
+from invoice_ocr.repository import SQLiteInvoiceRepository
+
+EXIT_OK: int = 0
+EXIT_FATAL: int = 1
+EXIT_STRICT_REVIEW: int = 2
+EXIT_INTERRUPTED: int = 130
 
 
 @dataclass(frozen=True)
@@ -287,6 +311,104 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_OCR_LANGUAGE,
         help=f"Required Tesseract OCR language code (default: {DEFAULT_OCR_LANGUAGE}).",
     )
+
+    migrate_parser = subparsers.add_parser(
+        "migrate",
+        help="Apply pending SQLite database migrations.",
+    )
+    migrate_parser.add_argument(
+        "--db",
+        type=Path,
+        required=True,
+        help="Path to SQLite database file.",
+    )
+
+    import_parser = subparsers.add_parser(
+        "import",
+        help="Discover, OCR, validate, and persist invoice images.",
+    )
+    import_parser.add_argument(
+        "--input",
+        type=Path,
+        required=True,
+        help="Directory containing invoice images.",
+    )
+    import_parser.add_argument(
+        "--db",
+        type=Path,
+        required=True,
+        help="Path to SQLite database file.",
+    )
+    import_parser.add_argument(
+        "--report",
+        "--output",
+        dest="report",
+        type=Path,
+        required=True,
+        help="Destination path for JSON report output.",
+    )
+    import_parser.add_argument(
+        "--date-order",
+        choices=SUPPORTED_DATE_ORDERS,
+        default=DEFAULT_DATE_ORDER,
+        help=f"Slash-date interpretation policy (default: {DEFAULT_DATE_ORDER}).",
+    )
+    import_parser.add_argument(
+        "--ocr-timeout",
+        type=float,
+        default=DEFAULT_OCR_TIMEOUT_SECONDS,
+        help=f"Per-image OCR timeout in seconds (default: {DEFAULT_OCR_TIMEOUT_SECONDS}).",
+    )
+    import_parser.add_argument(
+        "--lang",
+        default=DEFAULT_OCR_LANGUAGE,
+        help=f"Tesseract OCR language code (default: {DEFAULT_OCR_LANGUAGE}).",
+    )
+    import_parser.add_argument(
+        "--tesseract-cmd",
+        default=None,
+        help="Optional path or command name for the Tesseract executable.",
+    )
+    import_parser.add_argument(
+        "--recursive",
+        action="store_true",
+        help="Recursively discover images in subdirectories.",
+    )
+    import_parser.add_argument(
+        "--strict-exit",
+        action="store_true",
+        help="Return exit code 2 if any record requires review or fails.",
+    )
+    import_parser.add_argument(
+        "--log-level",
+        choices=("DEBUG", "INFO", "WARNING", "ERROR"),
+        default="WARNING",
+        help="Console logging level (default: WARNING).",
+    )
+
+    report_parser = subparsers.add_parser(
+        "report",
+        help="Regenerate a JSON report from persisted database results without running OCR.",
+    )
+    report_parser.add_argument(
+        "--db",
+        type=Path,
+        required=True,
+        help="Path to SQLite database file.",
+    )
+    report_parser.add_argument(
+        "--run-id",
+        default="latest",
+        help="Run ID to export, or 'latest' for the latest completed run (default: latest).",
+    )
+    report_parser.add_argument(
+        "--output",
+        "--report",
+        dest="output",
+        type=Path,
+        required=True,
+        help="Destination path for regenerated JSON report.",
+    )
     return parser
 
 
@@ -300,7 +422,157 @@ def _handle_doctor(tesseract_cmd: str | None, lang: str) -> int:
             all_passed = False
             if check.remediation:
                 print(f"       -> {check.remediation}")
-    return 0 if all_passed else 1
+    return EXIT_OK if all_passed else EXIT_FATAL
+
+
+def _handle_migrate(db_path: Path) -> int:
+    try:
+        conn = connect_sqlite(db_path)
+    except DatabaseError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return EXIT_FATAL
+    try:
+        summary = apply_migrations(conn)
+        print(
+            f"Database ready: {db_path} "
+            f"(applied={list(summary.applied_versions)}, "
+            f"already_applied={list(summary.skipped_versions)})"
+        )
+        return EXIT_OK
+    except (DatabaseError, PreflightError) as exc:
+        print(f"Migration failed: {exc}", file=sys.stderr)
+        return EXIT_FATAL
+    finally:
+        conn.close()
+
+
+def _print_import_summary(
+    *,
+    run_id: str,
+    summary: ImportSummary,
+    db_path: Path,
+    report_path: Path,
+) -> None:
+    print("Invoice OCR Import")
+    print(f"Run ID: {run_id}")
+    print(f"Images discovered:   {summary.discovered}")
+    print(f"Invoices inserted:   {summary.inserted}")
+    print(f"Duplicate scans:     {summary.duplicate}")
+    print(f"Already imported:    {summary.already_imported}")
+    print(f"Needs review:        {summary.needs_review}")
+    print(f"Failed images:       {summary.failed}")
+    print(f"Database: {db_path}")
+    print(f"Report:   {report_path}")
+
+
+def _handle_import(args: argparse.Namespace) -> int:
+    logging.basicConfig(
+        level=getattr(logging, args.log_level),
+        format="%(levelname)s %(name)s %(message)s",
+    )
+    try:
+        config = ImportConfig(
+            input_dir=args.input,
+            db_path=args.db,
+            report_path=args.report,
+            ocr_language=args.lang,
+            ocr_timeout_seconds=args.ocr_timeout,
+            date_order=DateOrderPolicy(args.date_order),
+            recursive=args.recursive,
+            tesseract_cmd=args.tesseract_cmd,
+            strict_exit=args.strict_exit,
+        )
+        validate_report_destination(
+            config.report_path,
+            db_path=config.db_path,
+            input_dir=config.input_dir,
+        )
+    except (ValueError, ReportError) as exc:
+        print(f"Invalid configuration: {exc}", file=sys.stderr)
+        return EXIT_FATAL
+
+    try:
+        conn = connect_sqlite(config.db_path)
+    except DatabaseError as exc:
+        print(f"Database error: {exc}", file=sys.stderr)
+        return EXIT_FATAL
+
+    try:
+        apply_migrations(conn)
+        repo = SQLiteInvoiceRepository(conn)
+        engine = TesseractOCREngine(tesseract_cmd=config.tesseract_cmd)
+        result = run_import(config, ocr_engine=engine, repository=repo)
+        report = build_run_report(repo, run_id=result.run_id)
+    except KeyboardInterrupt:
+        print("Import interrupted by user.", file=sys.stderr)
+        return EXIT_INTERRUPTED
+    except (PreflightError, DatabaseError, ReportError, ValueError) as exc:
+        print(f"Import failed: {exc}", file=sys.stderr)
+        return EXIT_FATAL
+    finally:
+        conn.close()
+
+    try:
+        write_report_atomic(
+            report,
+            config.report_path,
+            db_path=config.db_path,
+            input_dir=config.input_dir,
+        )
+    except ReportError as exc:
+        print(
+            f"Import committed (Run ID: {result.run_id}), but report publication failed: {exc}",
+            file=sys.stderr,
+        )
+        print(
+            f"Recover with: python -m invoice_ocr report --db {config.db_path} "
+            f"--run-id {result.run_id} --output {config.report_path}",
+            file=sys.stderr,
+        )
+        return EXIT_FATAL
+
+    _print_import_summary(
+        run_id=result.run_id,
+        summary=result.summary,
+        db_path=config.db_path,
+        report_path=config.report_path,
+    )
+
+    actionable = result.summary.needs_review + result.summary.failed
+    if config.strict_exit and actionable > 0:
+        return EXIT_STRICT_REVIEW
+    return EXIT_OK
+
+
+def _handle_report(args: argparse.Namespace) -> int:
+    db_path: Path = args.db
+    output_path: Path = args.output
+    run_id: str = args.run_id
+
+    if not db_path.exists() or not db_path.is_file():
+        print(f"Database file does not exist: {db_path}", file=sys.stderr)
+        return EXIT_FATAL
+
+    try:
+        validate_report_destination(output_path, db_path=db_path)
+        conn = connect_sqlite(db_path)
+    except (ReportError, DatabaseError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return EXIT_FATAL
+
+    try:
+        repo = SQLiteInvoiceRepository(conn)
+        report = build_run_report(repo, run_id=run_id)
+        write_report_atomic(report, output_path, db_path=db_path)
+        run_section = report.get("run")
+        resolved_run_id = run_section["id"] if isinstance(run_section, dict) else run_id
+        print(f"Report written: {output_path} (run_id={resolved_run_id})")
+        return EXIT_OK
+    except (ReportError, DatabaseError) as exc:
+        print(f"Report generation failed: {exc}", file=sys.stderr)
+        return EXIT_FATAL
+    finally:
+        conn.close()
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -308,9 +580,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(list(argv) if argv is not None else None)
     if args.command == "doctor":
-        return _handle_doctor(
-            tesseract_cmd=args.tesseract_cmd,
-            lang=args.lang,
-        )
+        return _handle_doctor(tesseract_cmd=args.tesseract_cmd, lang=args.lang)
+    if args.command == "migrate":
+        return _handle_migrate(args.db)
+    if args.command == "import":
+        return _handle_import(args)
+    if args.command == "report":
+        return _handle_report(args)
     parser.print_help()
-    return 0
+    return EXIT_OK

@@ -71,7 +71,9 @@ def test_cli_help_returns_zero(capsys: pytest.CaptureFixture[str]) -> None:
     assert exc_info.value.code == 0
     captured = capsys.readouterr()
     assert "doctor" in captured.out
-    assert "import" not in captured.out
+    assert "migrate" in captured.out
+    assert "import" in captured.out
+    assert "report" in captured.out
 
 
 def test_cli_version_returns_zero(capsys: pytest.CaptureFixture[str]) -> None:

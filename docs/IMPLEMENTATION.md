@@ -146,11 +146,11 @@ Gate: fake OCR end-to-end import yields two invoices, four sources, one duplicat
 ## PHASE-07 — Reporting and complete CLI
 Depends: 06. Goal: usable reviewer-facing interface.
 
-- [ ] Implement argparse commands doctor, migrate, import, report with exact PRD flags. Validate input and output paths; create parent dirs safely; expose useful errors and exit codes.
-- [ ] Generate versioned JSON from persisted results, with source filename/path, raw OCR attempts, raw/normalized fields, validation status, review reasons, invoice linkage and mutually exclusive summary counters.
-- [ ] Write atomically using temporary sibling and os.replace; handle report failure without deleting committed records. Regenerate by run ID or latest completed run without OCR.
-- [ ] Print concise console summary and review count; strict-exit option for automation. Document default completed-with-review exit 0.
-- [ ] Test JSON shape, Unicode, nulls, exact paise, summary invariants, atomic write failure, report regeneration, CLI help/invalid arguments/exit codes.
+- [x] Implement argparse commands doctor, migrate, import, report with exact PRD flags. Validate input and output paths; create parent dirs safely; expose useful errors and exit codes.
+- [x] Generate versioned JSON from persisted results, with source filename/path, raw OCR attempts, raw/normalized fields, validation status, review reasons, invoice linkage and mutually exclusive summary counters.
+- [x] Write atomically using temporary sibling and os.replace; handle report failure without deleting committed records. Regenerate by run ID or latest completed run without OCR.
+- [x] Print concise console summary and review count; strict-exit option for automation. Document default completed-with-review exit 0.
+- [x] Test JSON shape, Unicode, nulls, exact paise, summary invariants, atomic write failure, report regeneration, CLI help/invalid arguments/exit codes.
 
 Gate: reviewer can run one import command and inspect every source outcome; report regenerated from DB. Commit `feat: expose CLI and auditable JSON reports`.
 
