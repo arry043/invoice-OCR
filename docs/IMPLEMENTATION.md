@@ -134,12 +134,12 @@ Gate: migration replay safe; unique key and CHECK constraints demonstrably enfor
 ## PHASE-06 — Import orchestration and fault isolation
 Depends: 02–05. Goal: complete end-to-end pipeline.
 
-- [ ] Implement import service with injected OCR and repository. Preflight config, start run, discover, process each file independently, finish run.
-- [ ] Per file: fingerprint/decode → persist source → OCR → persist raw attempt → extract → normalize → validate → transactionally persist result. Handle file read failures with nullable source ID and filename evidence.
-- [ ] Catch expected per-file exceptions at boundary, persist failed result and continue. Do not swallow KeyboardInterrupt/SystemExit or global DB failures. If evidence cannot be stored, exit fatal rather than pretending success.
-- [ ] Optional retry: maximum one additional configured OCR attempt on recoverable OCR failure; preserve both attempts. Do not retry genuine missing/ambiguous content automatically. Default no fallback until justified by measured fixture results.
-- [ ] Structured logs: run ID, filename, stage, elapsed ms, outcome/reason; no raw text in console. Mark interrupted runs incomplete and allow report recovery from committed results.
-- [ ] Integration tests with fake OCR: four fixtures represented by arbitrary temporary files and fixed OCR text, repeat import, invalid image among valid, OCR timeout, changed scan, conflicting duplicate, failure rollback.
+- [x] Implement import service with injected OCR and repository. Preflight config, start run, discover, process each file independently, finish run.
+- [x] Per file: fingerprint/decode → persist source → OCR → persist raw attempt → extract → normalize → validate → transactionally persist result. Handle file read failures with nullable source ID and filename evidence.
+- [x] Catch expected per-file exceptions at boundary, persist failed result and continue. Do not swallow KeyboardInterrupt/SystemExit or global DB failures. If evidence cannot be stored, exit fatal rather than pretending success.
+- [x] Optional retry: maximum one additional configured OCR attempt on recoverable OCR failure; preserve both attempts. Do not retry genuine missing/ambiguous content automatically. Default no fallback until justified by measured fixture results.
+- [x] Structured logs: run ID, filename, stage, elapsed ms, outcome/reason; no raw text in console. Mark interrupted runs incomplete and allow report recovery from committed results.
+- [x] Integration tests with fake OCR: four fixtures represented by arbitrary temporary files and fixed OCR text, repeat import, invalid image among valid, OCR timeout, changed scan, conflicting duplicate, failure rollback.
 
 Gate: fake OCR end-to-end import yields two invoices, four sources, one duplicate and one review; repeat adds zero invoices and zero source identities. Commit `feat: orchestrate resilient invoice imports`.
 
