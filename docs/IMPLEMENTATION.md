@@ -112,10 +112,10 @@ Gate: TNM-101 variants normalize identically under DMY; TNM-103 retains null dat
 ## PHASE-04 — Validation engine
 Depends: 03. Goal: no uncertain record can reach invoice persistence.
 
-- [ ] Implement pure validator that collects all independent errors; requires seven fields, supported currency, valid identity, calendar date and bounded nonnegative amounts.
-- [ ] Check exact subtotal + tax = total only when all three amounts exist. Do not calculate missing total or tax. No tolerance or rounding.
-- [ ] Expose validation result with typed valid invoice only when all checks pass; invalid result retains partial extraction and reasons.
-- [ ] Add valid-field test, zero tax, missing field matrix, mismatch by one paisa, ambiguity, overflow and unsupported currency. Assert invalid records cannot produce a valid typed payload.
+- [x] Implement pure validator that collects all independent errors; requires seven fields, supported currency, valid identity, calendar date and bounded nonnegative amounts.
+- [x] Check exact subtotal + tax = total only when all three amounts exist. Do not calculate missing total or tax. No tolerance or rounding.
+- [x] Expose validation result with typed valid invoice only when all checks pass; invalid result retains partial extraction and reasons.
+- [x] Add valid-field test, zero tax, missing field matrix, mismatch by one paisa, ambiguity, overflow and unsupported currency. Assert invalid records cannot produce a valid typed payload.
 
 Gate: deterministic tests cover FR-03–05; no float money anywhere in domain. Commit `feat: enforce exact financial validation`.
 
