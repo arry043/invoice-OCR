@@ -76,11 +76,11 @@ Gate: environment and doctor work; four originals present or documented blocker;
 ## PHASE-01 — Domain models and contracts
 Depends: 00. Goal: establish typed interfaces before infrastructure.
 
-- [ ] Define RawFieldCandidate(label, value, line_number, optional confidence), OCRAttempt(text, engine, config, error), ExtractedFields, NormalizedInvoice, ReviewReason, ValidationResult, ScanResult, ImportSummary, ImportConfig. Use dataclasses and enums; nullable values represent uncertainty, never sentinel zero.
-- [ ] Define OCR engine protocol `recognize(image, config) -> OCRAttempt`, repository boundary and report serializer. Inject fake engine for tests.
-- [ ] Define statuses and reason codes from PRD. Separate validation validity from persistence disposition. Duplicate conflict is review even when field arithmetic is valid.
-- [ ] Implement explicit JSON serialization of dates, enums and money; no float conversion. Validate summary invariant.
-- [ ] Test model serialization and null vs zero semantics.
+- [x] Define RawFieldCandidate(label, value, line_number, optional confidence), OCRAttempt(text, engine, config, error), ExtractedFields, NormalizedInvoice, ReviewReason, ValidationResult, ScanResult, ImportSummary, ImportConfig. Use dataclasses and enums; nullable values represent uncertainty, never sentinel zero.
+- [x] Define OCR engine protocol `recognize(image, config) -> OCRAttempt`, repository boundary and report serializer. Inject fake engine for tests.
+- [x] Define statuses and reason codes from PRD. Separate validation validity from persistence disposition. Duplicate conflict is review even when field arithmetic is valid.
+- [x] Implement explicit JSON serialization of dates, enums and money; no float conversion. Validate summary invariant.
+- [x] Test model serialization and null vs zero semantics.
 
 Gate: pure models import without OCR binary or database; unit tests pass. Commit `feat: define invoice processing contracts`.
 
