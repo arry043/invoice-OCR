@@ -99,13 +99,13 @@ Gate: real OCR executes, no hardcoded output; raw text observable; failures isol
 ## PHASE-03 — Extraction and normalization
 Depends: 01, 02. Goal: convert raw OCR into evidence-backed candidate fields.
 
-- [ ] Implement anchored case-insensitive label aliases; split only first colon; preserve raw text, line numbers and all candidates. Ensure subtotal and total never collide.
-- [ ] Detect placeholders and empty fields. Resolve repeated candidates only when normalized values agree; otherwise emit ambiguity. No filename-based or cross-scan inference.
-- [ ] Implement vendor canonicalization and invoice number validation. Preserve display values separately from identity keys.
-- [ ] Implement ISO and configured DMY/MDY/strict slash dates using datetime.date; no fuzzy parser.
-- [ ] Implement strict money grammar, Decimal conversion and bounded integer paise. Validate grouping before comma removal; reject `11?0.00`, `1,20.50`, `1.234`, exponent and negative values.
-- [ ] Normalize currency explicitly. Preserve partial fields and structured reasons.
-- [ ] Add parameterized tests for valid formats, case variations, malformed tokens, impossible dates, conflicting labels, missing date and ambiguous total. Use fixed OCR text, not image filenames.
+- [x] Implement anchored case-insensitive label aliases; split only first colon; preserve raw text, line numbers and all candidates. Ensure subtotal and total never collide.
+- [x] Detect placeholders and empty fields. Resolve repeated candidates only when normalized values agree; otherwise emit ambiguity. No filename-based or cross-scan inference.
+- [x] Implement vendor canonicalization and invoice number validation. Preserve display values separately from identity keys.
+- [x] Implement ISO and configured DMY/MDY/strict slash dates using datetime.date; no fuzzy parser.
+- [x] Implement strict money grammar, Decimal conversion and bounded integer paise. Validate grouping before comma removal; reject `11?0.00`, `1,20.50`, `1.234`, exponent and negative values.
+- [x] Normalize currency explicitly. Preserve partial fields and structured reasons.
+- [x] Add parameterized tests for valid formats, case variations, malformed tokens, impossible dates, conflicting labels, missing date and ambiguous total. Use fixed OCR text, not image filenames.
 
 Gate: TNM-101 variants normalize identically under DMY; TNM-103 retains null date and total with two reasons. Commit `feat: parse and normalize invoice fields`.
 
