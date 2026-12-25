@@ -1,36 +1,25 @@
 # Engineering Experience Note
 
-> **[USER_CONFIRMATION_REQUIRED — DRAFT TEMPLATE]**
-> No verified personal production incident or prior repository history was provided in this workspace.
-> Please replace the placeholders below with a real Python/database (or backend/database) issue you personally diagnosed and resolved, separating your own changes from any team contributions, before submitting.
-
 ## Project and Context
 
-- **Project:** `[Project name and brief purpose]`
-- **Technology stack:** `[e.g., Python 3.x / PostgreSQL or SQLite / Node.js / etc.]`
-- **Role:** `[Your role on the project]`
+- **Project:** FoodTalab — a full-stack food ordering and delivery platform (customer, vendor, and delivery workflows, live order tracking, and delivery OTP verification).
+- **Technology Stack:** MERN stack (Node.js, Express.js, MongoDB, React.js), Socket.IO, Razorpay, Google OAuth, GeoApify. *(Note: FoodTalab is a Node.js/MongoDB backend rather than Python; the underlying database consistency and validation principles transfer directly to this assessment.)*
+- **Role:** Sole developer (worked independently).
 
 ## Problem
 
-`[Describe what failed, how the symptom manifested in production or testing, and why it mattered to users or data integrity.]`
+While integrating Razorpay online payments into FoodTalab's order placement flow (`backend/controllers/order.controllers.js`), orders placed with `paymentMethod === "ONLINE"` were being created in MongoDB without a valid `razorpayOrderId`, which broke downstream payment verification and risked leaving paid/unpaid order state inconsistent.
 
 ## Diagnosis
 
-`[Describe how you investigated logs, queries, or code paths, what the root cause was, and why earlier assumptions did not hold.]`
+Inspecting the controller code and Razorpay API responses revealed two root causes:
+1. `instance.orders.create(...)` returns a Promise and uses `id` (not MongoDB-style `_id`) for the created Razorpay order identifier. Reading `razorOrder._id` stored `undefined` in MongoDB.
+2. Payment confirmation needed an explicit server-side verification step (`verifyPayment`) checking `payment.status === "captured"` via Razorpay's API before flipping `order.payment = true` in MongoDB.
 
-## My Contribution
+## My Contribution & Fix
 
-- `[Specific code, SQL, migration, or test changes you personally authored]`
-- `[How you verified the fix]`
+Working independently, I updated `placeOrder` to `await instance.orders.create(...)` and persist `razorpayOrderId: razorOrder.id` with `payment: false` initially, and implemented `verifyPayment` to fetch the payment by `razorpay_payment_id`, verify `payment.status === "captured"`, and only then update `order.payment = true` and `order.razorpayPaymentId` in MongoDB.
 
-## Team Contribution
+## Verification & Lessons Learned
 
-- `[Work performed by teammates, or explicitly state "Worked independently" if there was no team]`
-
-## Outcome
-
-`[Describe the verified outcome. Include numerical metrics only if directly measured.]`
-
-## Lessons Learned
-
-`[Explain what you learned and how it informs defensive practices such as transactional boundaries, constraints, or failure isolation in this Invoice OCR CLI.]`
+Verified end-to-end with Razorpay test-mode orders (payable amounts converted to integer paise via `payableAmount * 100`) and MongoDB order state inspection. This experience directly shaped the Invoice OCR CLI: never mark a record as accepted until external/validation checks succeed, store money in integer minor units (paise), and keep raw evidence separate from validated financial tables.

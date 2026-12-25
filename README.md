@@ -33,6 +33,26 @@ Auditable JSON report (reporting.py, serialization.py)
 
 Invalid or ambiguous candidates never construct a `ValidatedInvoice` and are routed to `needs_review`. Pre-OCR or OCR execution failures are isolated per file and recorded as `failed`.
 
+## Quick Start
+
+```bash
+git clone https://github.com/arry043/invoice-OCR.git
+cd invoice-OCR
+
+python3.12 -m venv .venv
+source .venv/bin/activate
+
+python -m pip install -e '.[dev]'
+
+python -m invoice_ocr doctor
+
+python -m invoice_ocr import \
+  --input fixtures \
+  --db data/invoices.sqlite3 \
+  --report outputs/first-import.json \
+  --date-order DMY
+```
+
 ## Technology Stack
 
 - **Python:** 3.12+
@@ -208,4 +228,4 @@ Latest verified local run: `144` deterministic tests passed, `2` real OCR tests 
 
 ## Engineering Experience
 
-See [`EXPERIENCE.md`](EXPERIENCE.md). *(Currently a draft template awaiting user confirmation.)*
+See [`EXPERIENCE.md`](EXPERIENCE.md).
