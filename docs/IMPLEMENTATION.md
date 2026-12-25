@@ -87,12 +87,12 @@ Gate: pure models import without OCR binary or database; unit tests pass. Commit
 ## PHASE-02 — Discovery, image safety and real OCR
 Depends: 01. Goal: obtain actual raw evidence reliably.
 
-- [ ] Implement deterministic discovery, supported extension filter, regular files, no symlink traversal, optional recursive mode. Reject empty directory and invalid paths at CLI boundary.
-- [ ] Read bounded bytes once, compute SHA-256 and decode same bytes with Pillow. Enforce byte/pixel limits (proposed 25 MiB / 25 MP), handle decompression bomb, reject multi-page images, close resources.
-- [ ] Apply EXIF orientation and grayscale to copy; optional preprocessing configurable. Do not overwrite input.
-- [ ] Implement pytesseract adapter using English, PSM 6 and configurable timeout. Capture exact raw text and version/config. Optional confidence via TSV is an extension; if used, map confidence to field tokens and retain evidence.
-- [ ] Translate executable missing, timeout, decode error and read failure into typed errors. Missing OCR executable is a global preflight error; individual corrupt image is per-file failure.
-- [ ] Add fake adapter and tests for ordering, invalid files, uppercase extensions, limits, hash stability, timeout mapping. Run real OCR manually on all four fixtures and save diagnostic text for inspection (not final report yet).
+- [x] Implement deterministic discovery, supported extension filter, regular files, no symlink traversal, optional recursive mode. Reject empty directory and invalid paths at CLI boundary.
+- [x] Read bounded bytes once, compute SHA-256 and decode same bytes with Pillow. Enforce byte/pixel limits (proposed 25 MiB / 25 MP), handle decompression bomb, reject multi-page images, close resources.
+- [x] Apply EXIF orientation and grayscale to copy; optional preprocessing configurable. Do not overwrite input.
+- [x] Implement pytesseract adapter using English, PSM 6 and configurable timeout. Capture exact raw text and version/config. Optional confidence via TSV is an extension; if used, map confidence to field tokens and retain evidence.
+- [x] Translate executable missing, timeout, decode error and read failure into typed errors. Missing OCR executable is a global preflight error; individual corrupt image is per-file failure.
+- [x] Add fake adapter and tests for ordering, invalid files, uppercase extensions, limits, hash stability, timeout mapping. Run real OCR manually on all four fixtures and save diagnostic text for inspection (not final report yet).
 
 Gate: real OCR executes, no hardcoded output; raw text observable; failures isolated by adapter contract. Commit `feat: implement local OCR and safe image discovery`.
 

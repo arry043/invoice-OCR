@@ -158,6 +158,7 @@ class ImageInput:
     height: int
     image_format: str
     data: bytes
+    preprocessing: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.source_filename.strip():
@@ -183,6 +184,7 @@ class OCRAttempt:
     error: str | None = None
     mean_confidence: float | None = None
     duration_ms: int | None = None
+    preprocessing: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.attempt_no < 1:
