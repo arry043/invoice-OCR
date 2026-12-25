@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -32,7 +33,10 @@ def _sample_image_input() -> ImageInput:
     )
 
 
-def test_tesseract_adapter_preserves_raw_text_and_propagates_config() -> None:
+def test_tesseract_adapter_preserves_raw_text_and_propagates_config(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(shutil, "which", lambda _cmd: "/usr/bin/tesseract")
     captured: dict[str, Any] = {}
 
     def fake_ocr(_img: Image.Image, **kwargs: Any) -> str:
@@ -91,10 +95,14 @@ def test_tesseract_adapter_maps_timeout_and_execution_errors() -> None:
     assert res_err.error is not None and "bad image" in res_err.error
 
 
-def test_tesseract_adapter_preflight_errors() -> None:
+def test_tesseract_adapter_preflight_errors(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     engine_missing = TesseractOCREngine(tesseract_cmd="/nonexistent/tesseract")
     with pytest.raises(TesseractNotFoundError):
         engine_missing.preflight("eng")
+
+    monkeypatch.setattr(shutil, "which", lambda _cmd: "/usr/bin/tesseract")
 
     def missing_lang_subproc(args: list[str], _t: float) -> subprocess.CompletedProcess[str]:
         if "--version" in args:
