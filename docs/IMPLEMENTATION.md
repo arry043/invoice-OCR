@@ -122,12 +122,12 @@ Gate: deterministic tests cover FR-03–05; no float money anywhere in domain. C
 ## PHASE-05 — Database and migrations
 Depends: 01, 04. Goal: enforce durable integrity and traceability.
 
-- [ ] Implement schema from PRD: invoices, import_runs, source_scans, scan_attempts, scan_results, schema_migrations. Use STRICT, foreign keys, unique business key, exact arithmetic checks and indexes.
-- [ ] Configure every connection: foreign_keys ON, busy_timeout (proposed 5000ms), WAL on local disk. Explicit transaction management; parameterized SQL. Use UTC ISO timestamps.
-- [ ] Implement migration discovery, checksum, ordered application and atomic version record. Avoid executescript implicit-commit pitfalls: use explicitly controlled migration transaction and test rollback. Package SQL files.
-- [ ] Implement repository methods to start/finish run, upsert source identity, record OCR attempts, resolve invoice and record outcome, load run results. Keep OCR evidence committed before financial transaction.
-- [ ] Use BEGIN IMMEDIATE for business-key lookup and insert/link; compare normalized payload. Never overwrite an existing invoice on conflict. New matching scan = duplicate; previously successful same scan = already_imported; differing payload = needs_review.
-- [ ] Test database constraints directly, migration repeat, rollback, same invoice/different vendor, same identity/conflicting amounts, source path/hash semantics, two connections racing same key. Ensure no orphan links and no invalid invoice rows.
+- [x] Implement schema from PRD: invoices, import_runs, source_scans, scan_attempts, scan_results, schema_migrations. Use STRICT, foreign keys, unique business key, exact arithmetic checks and indexes.
+- [x] Configure every connection: foreign_keys ON, busy_timeout (proposed 5000ms), WAL on local disk. Explicit transaction management; parameterized SQL. Use UTC ISO timestamps.
+- [x] Implement migration discovery, checksum, ordered application and atomic version record. Avoid executescript implicit-commit pitfalls: use explicitly controlled migration transaction and test rollback. Package SQL files.
+- [x] Implement repository methods to start/finish run, upsert source identity, record OCR attempts, resolve invoice and record outcome, load run results. Keep OCR evidence committed before financial transaction.
+- [x] Use BEGIN IMMEDIATE for business-key lookup and insert/link; compare normalized payload. Never overwrite an existing invoice on conflict. New matching scan = duplicate; previously successful same scan = already_imported; differing payload = needs_review.
+- [x] Test database constraints directly, migration repeat, rollback, same invoice/different vendor, same identity/conflicting amounts, source path/hash semantics, two connections racing same key. Ensure no orphan links and no invalid invoice rows.
 
 Gate: migration replay safe; unique key and CHECK constraints demonstrably enforced; duplicate test passes. Commit `feat: add transactional SQLite persistence`.
 

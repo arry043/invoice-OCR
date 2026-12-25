@@ -63,3 +63,15 @@ class OCRTimeoutError(FileProcessingError):
 
     def __init__(self, message: str) -> None:
         super().__init__(message, reason_code=ReviewReasonCode.OCR_TIMEOUT)
+
+
+class DatabaseError(PreflightError):
+    """Raised when database initialization, connection, or query execution fails."""
+
+
+class MigrationError(DatabaseError):
+    """Raised when schema migration discovery, checksum, or execution fails."""
+
+
+class ReportError(InvoiceOCRError):
+    """Raised when report generation or atomic report publication fails."""
