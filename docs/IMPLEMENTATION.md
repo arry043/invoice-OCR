@@ -157,10 +157,10 @@ Gate: reviewer can run one import command and inspect every source outcome; repo
 ## PHASE-08 — Comprehensive QA and actual fixture execution
 Depends: 07. Goal: prove assignment requirements with real evidence.
 
-- [ ] Run unit/integration tests without Tesseract dependency; mark real OCR tests `ocr` and register marker. Real OCR tests must run in a dedicated environment with Tesseract installed; do not silently skip release gate.
-- [ ] Run lint/type checks and coverage. Target >=90% coverage of pure extraction/normalization/validation and meaningful branch coverage; report actual measurements, not invented numbers.
-- [ ] Execute first and second imports on a fresh sample database. Save actual reports under examples; preserve raw OCR and engine version. Inspect any OCR discrepancies before adjusting generic parsing or preprocessing.
-- [ ] Verify database row counts, source linkage, raw attempts, review reasons, exact totals and integrity. No manually edited report or DB.
+- [x] Run unit/integration tests without Tesseract dependency; mark real OCR tests `ocr` and register marker. Real OCR tests must run in a dedicated environment with Tesseract installed; do not silently skip release gate.
+- [x] Run lint/type checks and coverage. Target >=90% coverage of pure extraction/normalization/validation and meaningful branch coverage; report actual measurements, not invented numbers.
+- [x] Execute first and second imports on a fresh sample database. Save actual reports under examples; preserve raw OCR and engine version. Inspect any OCR discrepancies before adjusting generic parsing or preprocessing.
+- [x] Verify database row counts, source linkage, raw attempts, review reasons, exact totals and integrity. No manually edited report or DB.
 
 ```bash
 python -m ruff check .
