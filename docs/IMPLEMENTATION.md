@@ -181,11 +181,11 @@ Gate: actual generated reports meet expected results or clearly documented parti
 ## PHASE-09 — Documentation, CI and submission
 Depends: 08. Goal: clean reviewer experience.
 
-- [ ] README: purpose, architecture, macOS/Linux OCR install, Python environment, exact download/migrate/import/test commands, report interpretation, database duplicate key, source identity, date/currency assumptions, limitations, retry/human correction extension, exit codes and troubleshooting.
-- [ ] GitHub Actions: Python 3.12, install dependencies, lint, typecheck, deterministic tests; separate real OCR job installs Tesseract/eng and runs smoke tests against original synthetic fixtures. If fixtures are not committed, document network dependency. Pin action versions and grant minimal permissions.
-- [ ] Verify fresh clone/install, package migration availability, no absolute local paths in instructions, no secrets or real invoice data. Generated reports may contain local paths; use a clean reproducible workspace or document them, never falsify evidence.
-- [ ] EXPERIENCE.md: choose a real issue you can defend. Describe context, symptom, diagnosis, your own changes, team contributions, evidence of outcome and lessons. Do not claim Python/database work you did not perform. If example was another language, state it and explain relevance rather than relabeling it Python.
-- [ ] Prepare final repository link or ZIP, source, dependencies, migrations, tests, generated sample reports and README. Optional sample DB only if synthetic and generated. Record known limitations and actual test results.
+- [x] README: purpose, architecture, macOS/Linux OCR install, Python environment, exact download/migrate/import/test commands, report interpretation, database duplicate key, source identity, date/currency assumptions, limitations, retry/human correction extension, exit codes and troubleshooting.
+- [x] GitHub Actions: Python 3.12, install dependencies, lint, typecheck, deterministic tests; separate real OCR job installs Tesseract/eng and runs smoke tests against original synthetic fixtures. If fixtures are not committed, document network dependency. Pin action versions and grant minimal permissions.
+- [x] Verify fresh clone/install, package migration availability, no absolute local paths in instructions, no secrets or real invoice data. Generated reports may contain local paths; use a clean reproducible workspace or document them, never falsify evidence.
+- [ ] EXPERIENCE.md: choose a real issue you can defend. Describe context, symptom, diagnosis, your own changes, team contributions, evidence of outcome and lessons. Do not claim Python/database work you did not perform. If example was another language, state it and explain relevance rather than relabeling it Python. *(Draft template created; awaiting user confirmation of personal project details.)*
+- [x] Prepare final repository link or ZIP, source, dependencies, migrations, tests, generated sample reports and README. Optional sample DB only if synthetic and generated. Record known limitations and actual test results.
 
 Gate: fresh reviewer can reproduce; all assignment deliverables present; no misleading claims. Commit `docs: finalize reproducible hiring submission`.
 
@@ -204,11 +204,11 @@ Gate: fresh reviewer can reproduce; all assignment deliverables present; no misl
 00–01: 1–2h; 02–04: 3–5h; 05–06: 3–5h; 07–08: 2–4h; 09: 1–2h. Total 10–18 focused hours, excluding unexpected OCR/setup problems. Prioritize mandatory behavior before optional confidence, retry, recursive discovery or extensive tooling.
 
 ## Final definition of done
-- [ ] Real OCR runs on all four originals; raw evidence retained.
-- [ ] Two unique valid invoices; duplicate scan linked; incomplete scan reviewed without guessing.
-- [ ] Repeat import inserts zero invoices; database checks pass.
-- [ ] Failed image does not stop remaining files.
-- [ ] At least three required focused tests pass; broader tests cover edge cases.
-- [ ] Actual generated sample outputs and exact verified commands included.
-- [ ] Experience explanation is truthful and separates personal/team contributions.
-- [ ] Known limitations and any deviations documented.
+- [x] Real OCR runs on all four originals; raw evidence retained.
+- [x] Two unique valid invoices; duplicate scan linked; incomplete scan reviewed without guessing.
+- [x] Repeat import inserts zero invoices; database checks pass.
+- [x] Failed image does not stop remaining files.
+- [x] At least three required focused tests pass; broader tests cover edge cases.
+- [x] Actual generated sample outputs and exact verified commands included.
+- [ ] Experience explanation is truthful and separates personal/team contributions. *(Draft template in EXPERIENCE.md awaiting user confirmation.)*
+- [x] Known limitations and any deviations documented.

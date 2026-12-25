@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-and-unit-tests:
+    name: Deterministic Quality & Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[dev]'
+          python -m pip check
+
+      - name: Ruff lint
+        run: python -m ruff check .
+
+      - name: Ruff format check
+        run: python -m ruff format --check .
+
+      - name: Mypy type check
+        run: python -m mypy src/invoice_ocr
+
+      - name: Run deterministic tests with coverage
+        run: |
+          python -m pytest \
+            -m 'not ocr' \
+            --cov=invoice_ocr \
+            --cov-branch \
+            --cov-report=term-missing
+
+  real-ocr-verification:
+    name: Real Tesseract OCR Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Tesseract OCR and English language pack
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[dev]'
+
+      - name: Verify environment doctor
+        run: python -m invoice_ocr doctor
+
+      - name: Verify original fixtures
+        run: python scripts/download_fixtures.py --output fixtures --verify-only
+
+      - name: Run real OCR tests
+        run: python -m pytest -m ocr -v
+
+      - name: Run first and repeated import smoke verification
+        run: |
+          mkdir -p /tmp/ci-verify
+          python -m invoice_ocr import \
+            --input fixtures \
+            --db /tmp/ci-verify/ci.sqlite3 \
+            --report /tmp/ci-verify/first.json \
+            --date-order DMY
+          python -m invoice_ocr import \
+            --input fixtures \
+            --db /tmp/ci-verify/ci.sqlite3 \
+            --report /tmp/ci-verify/second.json \
+            --date-order DMY
+          python -c "
+          import sqlite3
+          conn = sqlite3.connect('/tmp/ci-verify/ci.sqlite3')
+          assert conn.execute('SELECT count(*) FROM invoices').fetchone()[0] == 2
+          assert conn.execute('SELECT count(*) FROM source_scans').fetchone()[0] == 4
+          assert conn.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+          assert conn.execute('PRAGMA foreign_key_check').fetchall() == []
+          "
