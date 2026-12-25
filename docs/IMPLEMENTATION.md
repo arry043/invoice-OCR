@@ -1,6 +1,6 @@
 # IMPLEMENTATION — Phase-wise engineering roadmap
 
-Version 1.0 | Companion: PRD.md | Status: planned, not implemented
+Version 1.0 | Companion: PRD.md | Status: implemented and verified (PHASE-00 through PHASE-09)
 
 ## Execution rules
 Complete phases in order unless dependencies allow parallel work. Each phase ends with working code, tests, documentation and a focused commit. Do not mark a gate complete without running its commands and recording results. Never hardcode fixture values in production modules. Prefer straightforward typed Python over abstraction for its own sake. Track actual blockers and deviations in IMPLEMENTATION.md. No fabricated benchmark, test count or OCR result.

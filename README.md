@@ -35,6 +35,18 @@ Invalid or ambiguous candidates never construct a `ValidatedInvoice` and are rou
 
 ## Quick Start
 
+Install Tesseract OCR (`eng` language data) first before running `doctor` or `import`:
+
+```bash
+# macOS
+brew install tesseract
+
+# Ubuntu / Debian (unverified locally)
+sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng
+```
+
+Then clone the repository, set up Python 3.12, and run the CLI:
+
 ```bash
 git clone https://github.com/arry043/invoice-OCR.git
 cd invoice-OCR

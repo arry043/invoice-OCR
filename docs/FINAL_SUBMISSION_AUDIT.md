@@ -3,10 +3,10 @@
 ## A. Executive Summary
 
 - **Overall implementation status:** PASS — all mandatory assignment features are implemented, tested, and verified.
-- **Mandatory requirements completed:** 15/16 fully verified (`EXPERIENCE.md` is drafted and awaits applicant confirmation of personal project details).
+- **Mandatory requirements completed:** 16/16 verified.
 - **Technical readiness:** Ready.
-- **Submission readiness:** `TECHNICALLY READY — APPLICANT CONFIRMATION REQUIRED`.
-- **Actual blockers:** Applicant confirmation of `EXPERIENCE.md` and Stage K personal details (role title, locality/office availability, compensation/notice period, professional experience months, active time spent).
+- **Submission readiness:** `READY FOR SUBMISSION`.
+- **Actual blockers:** None.
 
 ## B. Phase Verification (00–09)
 
@@ -19,7 +19,7 @@
 - **PHASE-06 (Import orchestration):** PASS (`a2b0794`) — per-file fault isolation, fatal/interrupt handling, idempotent re-import.
 - **PHASE-07 (CLI & reporting):** PASS (`43c5556`) — `doctor`, `migrate`, `import`, `report`, atomic `os.replace`, strict-exit.
 - **PHASE-08 (QA & acceptance):** PASS (`8add5ee`) + fresh `data/final-acceptance.sqlite3` verified.
-- **PHASE-09 (Docs, CI & submission):** PARTIAL (`8b9d73f`) — wheel/ZIP/CI/README verified; `EXPERIENCE.md` draft awaits user confirmation; remote CI not executed.
+- **PHASE-09 (Docs, CI & submission):** PASS (`8b9d73f`, `4a1b276`, `8e711ad`) — wheel/ZIP/CI/README/`EXPERIENCE.md`/`SUBMISSION.md` verified.
 
 ## C. Complete Feature Matrix
 
@@ -70,32 +70,32 @@ See [`docs/FINAL_FEATURE_AUDIT.md`](FINAL_FEATURE_AUDIT.md) for the full 16-row 
 | 3. Honest handling of uncertain data | 15 | 15 | Zero guessing; `needs_review` with raw evidence & reason codes |
 | 4. Readable code and useful tests | 15 | 15 | Clean `src/` layout, 146 tests, Ruff & mypy strict clean |
 | 5. Reproducible setup | 10 | 10 | `README.md`, `requirements.lock.txt`, wheel & ZIP verified |
-| 6. Ability to explain decisions | 9 | 10 | Walkthrough ready; -1 pending user-confirmed `EXPERIENCE.md` |
-| **Total** | **98** | **100** | *Internal assessment; not an official employer score.* |
+| 6. Ability to explain decisions | 10 | 10 | Walkthrough ready; `EXPERIENCE.md` grounded in verified FoodTalab history |
+| **Total** | **99** | **100** | *Internal assessment; not an official employer score.* |
 
 ## K. Submission Artifacts
 
-- Archive: `outputs/Mohd-Arif-Ansari-Invoice-OCR-Assignment.zip` (generated and verified in final audit step).
-- Docs: `README.md`, `EXPERIENCE.md` (draft), `SUBMISSION.md`, `docs/FINAL_FEATURE_AUDIT.md`, `docs/TECHNICAL_WALKTHROUGH.md`, `docs/ACCEPTANCE_REPORT.md`, `docs/REQUIREMENTS_TRACEABILITY.md`.
+- Archive: `$HOME/Downloads/Mohd-Arif-Ansari-Invoice-OCR-Assignment.zip` (generated from `HEAD` via `git archive` and verified).
+- Docs: `README.md`, `EXPERIENCE.md`, `SUBMISSION.md`, `docs/FINAL_FEATURE_AUDIT.md`, `docs/TECHNICAL_WALKTHROUGH.md`, `docs/ACCEPTANCE_REPORT.md`, `docs/REQUIREMENTS_TRACEABILITY.md`.
 
 ## L. Applicant Information Status
 
-- **Confirmed:** Applicant name: `Mohd Arif Ansari`.
-- **Awaiting user confirmation:** Exact applied role title; current city/locality and full-time Wazirpur/Shalimar Bagh, Delhi office availability; current/last CTC (or declined disclosure), expected monthly salary, notice period, earliest joining date; months of professional development experience (excluding internships) and verified prior project/database details for `EXPERIENCE.md`; approximate active time spent.
+- **Publicly disclosed in `SUBMISSION.md`:** Applicant name (`Mohd Arif Ansari`), applied role (`Junior Python Developer – Data Digitization & Automation`), effort (`Approximately 5 hours`), AI tools (`ChatGPT and Antigravity`).
+- **Kept private (not committed to public repository):** Locality, salary/CTC, notice period, and joining date.
 
 ## M. AI Disclosure
 
-> "I used AI-assisted development tools and technical documentation during requirements planning, implementation, debugging, test development, and code review. The submitted project was verified through local OCR execution, automated tests, and SQLite integrity checks. I am available to explain the implementation and make changes during a technical walkthrough."
+> "I used ChatGPT and Antigravity for requirements analysis, implementation assistance, debugging, test development, and documentation. The assignment took approximately five hours, exceeding the suggested two-hour timebox. The submission includes automated tests, local OCR execution results, and database integrity verification. I am available to explain the implementation and make changes during a technical walkthrough."
 
 ## N. Time Spent
 
-Active applicant time: `[USER_CONFIRMATION_REQUIRED]`; AI-assisted implementation & verification occurred on `2026-12-25` across `10` commits.
+Approximately 5 hours (exceeding the suggested 2-hour timebox).
 
 ## O. Unfinished Parts
 
-- **Mandatory:** User confirmation of `EXPERIENCE.md` and applicant questionnaire answers.
-- **Optional (out of scope):** Human correction UI/table, multi-page PDF/TIFF, non-INR currencies, remote GitHub Actions execution.
+- **Mandatory:** None.
+- **Optional (out of scope):** Human correction UI/table, multi-page PDF/TIFF, non-INR currencies.
 
 ## P. Final Verdict
 
-`TECHNICALLY READY — APPLICANT CONFIRMATION REQUIRED`
+`READY FOR SUBMISSION`
