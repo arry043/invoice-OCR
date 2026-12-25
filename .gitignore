@@ -1,0 +1,51 @@
+# Virtual environments
+.venv/
+venv/
+
+# Python caches and bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Test, lint, type-check, and coverage caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Build artifacts and package metadata
+build/
+dist/
+*.egg-info/
+.eggs/
+*.whl
+
+# Local environment files
+.env
+.env.*
+
+# Runtime databases and SQLite WAL/SHM files
+data/
+*.sqlite
+*.sqlite3
+*.db
+*-wal
+*-shm
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Runtime OCR outputs, generated reports, and temporary downloads
+outputs/
+*.tmp
+*.part
+
+# macOS and IDE files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "fixtures": [
+    {
+      "filename": "invoice-101-copy.png",
+      "source_url": "https://thenightmarketer.com/client/hiring/fixtures/invoice-101-copy.png",
+      "sha256": "0a1ab137d9830cab38378b364554f1a232466a3622b4575463551c13c8ddc1c2",
+      "size_bytes": 31199,
+      "format": "PNG",
+      "width": 1000,
+      "height": 660
+    },
+    {
+      "filename": "invoice-101.png",
+      "source_url": "https://thenightmarketer.com/client/hiring/fixtures/invoice-101.png",
+      "sha256": "9bf161d252777f970072379dec312b080e54b1263272395dbb9ed3612c0b38ca",
+      "size_bytes": 30680,
+      "format": "PNG",
+      "width": 1000,
+      "height": 660
+    },
+    {
+      "filename": "invoice-102.png",
+      "source_url": "https://thenightmarketer.com/client/hiring/fixtures/invoice-102.png",
+      "sha256": "12bd2a740feb5573ac69414f5ac1d28fe344fe3062875478dfcff64f891c531c",
+      "size_bytes": 27921,
+      "format": "PNG",
+      "width": 1000,
+      "height": 660
+    },
+    {
+      "filename": "invoice-103-review.png",
+      "source_url": "https://thenightmarketer.com/client/hiring/fixtures/invoice-103-review.png",
+      "sha256": "220bbf4b48801265b05ea44e8a1c115a6e33714a9cf1502c9d96f97c344eb020",
+      "size_bytes": 28469,
+      "format": "PNG",
+      "width": 1000,
+      "height": 660
+    }
+  ]
+}
